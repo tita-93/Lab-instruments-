@@ -1,16 +1,14 @@
 """Log thermistor temperatures and voltages from a DAQ970A to CSV."""
-# ---------------------------------------------------------------------------
 # CONNECTION: keep ONE line active, comment out the others with #
-RESOURCE = "USB0::0x2A8D::0x5101::MY12345678::INSTR"        # USB
+RESOURCE = "USB0::0x2A8D::0x5101::MY12345678::INSTR"  # USB
 # RESOURCE = "TCPIP0::192.168.1.52::inst0::INSTR"           # Ethernet (VXI-11)
 # RESOURCE = "TCPIP0::192.168.1.52::5025::SOCKET"           # Ethernet (raw socket)
-# ---------------------------------------------------------------------------
 import csv
 import time
 
 from pylabbench import DAQ970A
 
-THERMISTOR_CHANNELS = [101, 102]   # 5 kohm thermistors
+THERMISTOR_CHANNELS = [101, 102]  # 5 kohm thermistors
 VOLTAGE_CHANNELS = [105, 106]
 SAMPLES, INTERVAL_S = 10, 2.0
 

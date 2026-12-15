@@ -1,26 +1,10 @@
-"""
-visa_instrument.py
-Base class for every SCPI instrument in pylabbench.
-
-It wraps PyVISA so each driver only has to know its own SCPI commands.
-The same class works over USB, Ethernet (LAN) and GPIB. You only change
-the VISA resource string.
-
-    CONNECTION OPTIONS (pick ONE, comment out the others)
-    ----------------------------------------------------
-    USB (USBTMC):
-        RESOURCE = "USB0::0x2A8D::0x1202::MY12345678::INSTR"
-    Ethernet, VXI-11 (works everywhere, no port needed):
-        RESOURCE = "TCPIP0::192.168.1.50::inst0::INSTR"
-    Ethernet, HiSLIP (Keysight, faster than VXI-11):
-        RESOURCE = "TCPIP0::192.168.1.50::hislip0::INSTR"
-    Ethernet, raw socket (fastest, port 5025 on Keysight and Keithley):
-        RESOURCE = "TCPIP0::192.168.1.50::5025::SOCKET"
-    GPIB:
-        RESOURCE = "GPIB0::5::INSTR"
-
-Run `pylabbench-scan` to list the resource strings your PC can see.
-"""
+"""Base class for every SCPI instrument in pylabbench."""
+# Connection: keep ONE line active and comment out the others.
+# RESOURCE = "USB0::0x2A8D::0x1202::MY12345678::INSTR"
+# RESOURCE = "TCPIP0::192.168.1.50::inst0::INSTR"
+# RESOURCE = "TCPIP0::192.168.1.50::hislip0::INSTR"
+# RESOURCE = "TCPIP0::192.168.1.50::5025::SOCKET"
+# RESOURCE = "GPIB0::5::INSTR"
 from __future__ import annotations
 
 import time
@@ -32,21 +16,9 @@ class InstrumentError(RuntimeError):
 
 
 class VisaInstrument:
-    """Thin, dependable wrapper around a PyVISA resource.
+    """Thin, dependable wrapper around a PyVISA resource."""
 
-    Args:
-        resource: VISA resource string (see module docstring for examples).
-        timeout_ms: I/O timeout in milliseconds.
-        visa_library: "" uses the system VISA (Keysight IO Libraries or
-            NI-VISA). "@py" uses the pure Python backend (pip install pyvisa-py).
-        read_termination / write_termination: line endings. "\\n" suits
-            almost every modern SCPI instrument.
-        reset_on_connect: send *RST and *CLS right after connecting.
-        resource_obj: optional already-open resource. Used by the unit tests
-            to inject a fake instrument, so no hardware is needed.
-    """
-
-    #: Model strings this driver was written for. Shown by `describe()`.
+    # : Model strings this driver was written for. Shown by `describe()`.
     SUPPORTED_MODELS: tuple = ()
 
     def __init__(
@@ -69,9 +41,7 @@ class VisaInstrument:
         self._rm = None
         self._inst = resource_obj
 
-    # ------------------------------------------------------------------ #
-    # Connection
-    # ------------------------------------------------------------------ #
+    # # Connection #
     def connect(self) -> "VisaInstrument":
         """Open the VISA session. Safe to call twice."""
         if self._inst is None:
@@ -134,9 +104,7 @@ class VisaInstrument:
             )
         return self._inst
 
-    # ------------------------------------------------------------------ #
-    # Raw I/O (use these for any command the driver does not wrap)
-    # ------------------------------------------------------------------ #
+    # # Raw I/O (use these for any command the driver does not wrap) #
     def write(self, command: str) -> None:
         self._require().write(command)
 
@@ -150,9 +118,7 @@ class VisaInstrument:
         text = self.query(command)
         return [float(x) for x in text.split(",") if x.strip()]
 
-    # ------------------------------------------------------------------ #
-    # IEEE 488.2 common commands
-    # ------------------------------------------------------------------ #
+    # # IEEE 488.2 common commands #
     def identify(self) -> Dict[str, str]:
         """Return *IDN? split into manufacturer, model, serial, firmware."""
         parts = [p.strip() for p in self.query("*IDN?").split(",")]
@@ -188,9 +154,7 @@ class VisaInstrument:
         if errs:
             raise InstrumentError(f"{type(self).__name__}: " + " | ".join(errs))
 
-    # ------------------------------------------------------------------ #
-    # Helpers
-    # ------------------------------------------------------------------ #
+    # # Helpers #
     def safe_shutdown(self) -> None:
         """Put the instrument in a safe state. Drivers with outputs override."""
 
@@ -201,7 +165,7 @@ class VisaInstrument:
 
     @staticmethod
     def channel_list(channels) -> str:
-        """[101, 102] -> '(@101,102)'. Also accepts an int or '101:105'."""
+        """[101, 102] to '(@101,102)'. Also accepts an int or '101:105'."""
         if isinstance(channels, (int, str)):
             channels = [channels]
         return "(@" + ",".join(str(c) for c in channels) + ")"

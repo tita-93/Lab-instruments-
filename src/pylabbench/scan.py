@@ -1,18 +1,4 @@
-"""
-scan.py
-The VISA interaction tool. Use it FIRST on a new bench.
-
-    pylabbench-scan                     list every instrument and its *IDN?
-    pylabbench-scan --shell RESOURCE    interactive SCPI terminal
-    pylabbench-scan --query RESOURCE "MEAS:VOLT? (@1)"   one command
-    pylabbench-scan --py                use the pure Python VISA backend
-
-Also runs as: python -m pylabbench.scan
-
-In the shell, a line ending in "?" is sent as a query and the answer is
-printed. Anything else is written. Type "err" to read the error queue,
-"exit" to leave.
-"""
+"""The VISA interaction tool. Use it FIRST on a new bench."""
 from __future__ import annotations
 
 import argparse
@@ -54,7 +40,7 @@ def scan(py_backend: bool = False, timeout_ms: int = 2000) -> List[Tuple[str, st
         print("        pylabbench-scan --query TCPIP0::<ip>::inst0::INSTR *IDN?")
         return found
     print(f"{'RESOURCE':<55} IDENTITY")
-    print("-" * 100)
+    print("=" * 100)
     for res in resources:
         if res.startswith("ASRL"):
             idn = "(serial port, skipped. Not SCPI by default)"

@@ -1,14 +1,4 @@
-"""
-modbus.py
-Small, dependency free Modbus master used by the Binder driver.
-
-Three transports, same API:
-    ModbusRtuSerial : Modbus RTU over a USB/RS232/RS422/RS485 COM port (needs pyserial)
-    ModbusRtuOverTcp: Modbus RTU frames over a TCP socket. This is what
-                      serial-to-Ethernet bridges (e.g. Lantronix XPort, port
-                      10001) expect.
-    ModbusTcp       : standard Modbus TCP (MBAP header), usually port 502
-"""
+"""Small, dependency free Modbus master used by the Binder driver."""
 from __future__ import annotations
 
 import socket
@@ -31,7 +21,7 @@ def crc16(data: bytes) -> bytes:
 
 
 class _ModbusBase:
-    """Shared request building. Subclasses implement _transact(pdu) -> pdu."""
+    """Shared request building. Subclasses implement _transact(pdu) to pdu."""
 
     def __init__(self, unit_id: int = 1) -> None:
         self.unit_id = unit_id
@@ -59,7 +49,7 @@ class _ModbusBase:
             raise ModbusError(f"unexpected function code 0x{pdu[0]:02X}")
         return pdu
 
-    # Public API ----------------------------------------------------------
+    # Public API
     def read_holding(self, address: int, count: int = 1, function: int = 0x03) -> List[int]:
         pdu = self._check(self._transact(struct.pack(">BHH", function, address, count)), function)
         n = pdu[1]
@@ -88,11 +78,11 @@ class _RtuFraming(_ModbusBase):
             raise ModbusError("timeout waiting for response")
         func = head[1]
         if func & 0x80:
-            rest_len = 2            # crc (exception code already in head[2])
+            rest_len = 2  # crc (exception code already in head[2])
         elif func in (0x03, 0x04):
             rest_len = head[2] + 2  # data + crc
         else:
-            rest_len = 5            # addr(2)+value/qty(2) minus 1 already read, + crc
+            rest_len = 5  # addr(2)+value/qty(2) minus 1 already read, + crc
         rest = self._recv(rest_len)
         frame_in = head + rest
         if crc16(frame_in[:-2]) != frame_in[-2:]:

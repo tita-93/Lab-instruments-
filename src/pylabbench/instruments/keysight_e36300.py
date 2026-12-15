@@ -1,24 +1,10 @@
-"""
-keysight_e36300.py
-Keysight E36300 series triple output DC power supply.
-
-Tested design target : E36312A
-Compatible models    : E36311A, E36312A, E36313A (same SCPI command set)
-
-    CONNECTION OPTIONS (pick ONE, comment out the others)
-    RESOURCE = "USB0::0x2A8D::0x1102::MY12345678::INSTR"     # USB
-    # RESOURCE = "TCPIP0::192.168.1.51::inst0::INSTR"        # Ethernet VXI-11
-    # RESOURCE = "TCPIP0::192.168.1.51::hislip0::INSTR"      # Ethernet HiSLIP
-    # RESOURCE = "TCPIP0::192.168.1.51::5025::SOCKET"        # Ethernet socket
-    # RESOURCE = "GPIB0::5::INSTR"                           # GPIB (option)
-
-Example:
-    from pylabbench import E36300
-    with E36300(RESOURCE) as psu:
-        psu.apply(1, volts=5.0, amps=0.5)
-        psu.output(1, True)
-        print(psu.measure(1))          # (volts, amps)
-"""
+"""Keysight E36300 series triple output DC power supply."""
+# Connection: keep ONE line active and comment out the others.
+# RESOURCE = "USB0::0x2A8D::0x1102::MY12345678::INSTR"     # USB
+# RESOURCE = "TCPIP0::192.168.1.51::inst0::INSTR"        # Ethernet VXI-11
+# RESOURCE = "TCPIP0::192.168.1.51::hislip0::INSTR"      # Ethernet HiSLIP
+# RESOURCE = "TCPIP0::192.168.1.51::5025::SOCKET"        # Ethernet socket
+# RESOURCE = "GPIB0::5::INSTR"                           # GPIB (option)
 from __future__ import annotations
 
 from typing import Iterable, Tuple
@@ -35,7 +21,7 @@ class E36300(VisaInstrument):
             raise ValueError(f"channel must be one of {self.CHANNELS}, got {channel}")
         return self.channel_list(channel)
 
-    # Settings -----------------------------------------------------------
+    # Settings
     def set_voltage(self, channel: int, volts: float) -> None:
         self.write(f"VOLT {volts},{self._ch(channel)}")
 
@@ -51,7 +37,7 @@ class E36300(VisaInstrument):
         """Over voltage protection level."""
         self.write(f"VOLT:PROT {volts},{self._ch(channel)}")
 
-    # Output -------------------------------------------------------------
+    # Output
     def output(self, channel: int, on: bool) -> None:
         self.write(f"OUTP {'ON' if on else 'OFF'},{self._ch(channel)}")
 
@@ -61,7 +47,7 @@ class E36300(VisaInstrument):
     def is_on(self, channel: int) -> bool:
         return self.query(f"OUTP? {self._ch(channel)}") in ("1", "ON")
 
-    # Measurement --------------------------------------------------------
+    # Measurement
     def measure_voltage(self, channel: int) -> float:
         return self.query_float(f"MEAS:VOLT? {self._ch(channel)}")
 
@@ -74,7 +60,7 @@ class E36300(VisaInstrument):
     def measure_all(self, channels: Iterable[int] = CHANNELS):
         return {ch: self.measure(ch) for ch in channels}
 
-    # Safety -------------------------------------------------------------
+    # Safety
     def safe_shutdown(self) -> None:
         try:
             self.output_all(False)

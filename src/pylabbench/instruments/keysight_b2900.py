@@ -1,29 +1,10 @@
-"""
-keysight_b2900.py
-Keysight B2900 series Source/Measure Units (SMU).
-
-Tested design target : B2910BL
-Compatible models    : B2901A/B, B2902A/B, B2910BL, B2911A/B, B2912A/B,
-                       B2961A, B2962A (same core SCPI command set)
-Two channel models: pass channel=2 for the second output.
-
-    CONNECTION OPTIONS (pick ONE, comment out the others)
-    RESOURCE = "USB0::0x2A8D::0x9601::MY12345678::INSTR"     # USB
-    # RESOURCE = "TCPIP0::192.168.1.53::inst0::INSTR"        # Ethernet VXI-11
-    # RESOURCE = "TCPIP0::192.168.1.53::hislip0::INSTR"      # Ethernet HiSLIP
-    # RESOURCE = "TCPIP0::192.168.1.53::5025::SOCKET"        # Ethernet socket
-    # RESOURCE = "GPIB0::23::INSTR"                          # GPIB
-
-Sign convention: positive current flows OUT of the HI terminal (sourcing).
-To sink current (act as a load), program a negative current.
-
-Example:
-    from pylabbench import B2900
-    with B2900(RESOURCE) as smu:
-        smu.source_voltage(3.7, current_limit=0.1)
-        smu.output(True)
-        print(smu.measure_current())
-"""
+"""Keysight B2900 series Source/Measure Units (SMU)."""
+# Connection: keep ONE line active and comment out the others.
+# RESOURCE = "USB0::0x2A8D::0x9601::MY12345678::INSTR"     # USB
+# RESOURCE = "TCPIP0::192.168.1.53::inst0::INSTR"        # Ethernet VXI-11
+# RESOURCE = "TCPIP0::192.168.1.53::hislip0::INSTR"      # Ethernet HiSLIP
+# RESOURCE = "TCPIP0::192.168.1.53::5025::SOCKET"        # Ethernet socket
+# RESOURCE = "GPIB0::23::INSTR"                          # GPIB
 from __future__ import annotations
 
 from typing import Iterable, List, Tuple
@@ -45,7 +26,7 @@ class B2900(VisaInstrument):
     def _n(self) -> str:
         return str(self.channel)
 
-    # Source --------------------------------------------------------------
+    # Source
     def source_voltage(self, volts: float, current_limit: float) -> None:
         """Force voltage, with current compliance (limit) in A."""
         n = self._n
@@ -74,7 +55,7 @@ class B2900(VisaInstrument):
         """4 wire (Kelvin) sensing."""
         self.write(f":SENS{self._n}:REM {'ON' if on else 'OFF'}")
 
-    # Output --------------------------------------------------------------
+    # Output
     def output(self, on: bool) -> None:
         self.write(f":OUTP{self._n} {'ON' if on else 'OFF'}")
 
@@ -87,7 +68,7 @@ class B2900(VisaInstrument):
         limit = "CURR" if mode.startswith("VOLT") else "VOLT"
         return self.query(f":SENS{self._n}:{limit}:PROT:TRIP?") == "1"
 
-    # Measure -------------------------------------------------------------
+    # Measure
     def measure_voltage(self) -> float:
         return self.query_float(f":MEAS:VOLT? (@{self._n})")
 
@@ -114,7 +95,7 @@ class B2900(VisaInstrument):
             self.output(False)
         return points
 
-    # Safety --------------------------------------------------------------
+    # Safety
     def safe_shutdown(self) -> None:
         try:
             self.output(False)

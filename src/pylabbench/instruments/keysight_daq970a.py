@@ -1,26 +1,9 @@
-"""
-keysight_daq970a.py
-Keysight DAQ970A / DAQ973A data acquisition system (and the older 34970A /
-34972A, which share the same measurement commands).
-
-Channel numbering: slot * 100 + channel. Card in slot 1, channel 2 -> 102.
-Typical cards: DAQM901A (20 ch mux, current on 21/22), DAQM902A (16 ch),
-34901A / 34902A on the older mainframes.
-
-    CONNECTION OPTIONS (pick ONE, comment out the others)
-    RESOURCE = "USB0::0x2A8D::0x5101::MY12345678::INSTR"     # USB
-    # RESOURCE = "TCPIP0::192.168.1.52::inst0::INSTR"        # Ethernet VXI-11
-    # RESOURCE = "TCPIP0::192.168.1.52::5025::SOCKET"        # Ethernet socket
-    # RESOURCE = "GPIB0::9::INSTR"                           # GPIB (34970A)
-
-Example:
-    from pylabbench import DAQ970A
-    with DAQ970A(RESOURCE) as daq:
-        print(daq.measure_dc_voltage([101, 102]))
-        print(daq.measure_thermistor(103, kind=5000))   # degC
-        r = daq.measure_resistance(104)
-        print(DAQ970A.ntc_beta_celsius(r, r25=10_000, beta=3435))
-"""
+"""Keysight DAQ970A / DAQ973A data acquisition system, also 34970A and 34972A."""
+# Connection: keep ONE line active and comment out the others.
+# RESOURCE = "USB0::0x2A8D::0x5101::MY12345678::INSTR"     # USB
+# RESOURCE = "TCPIP0::192.168.1.52::inst0::INSTR"        # Ethernet VXI-11
+# RESOURCE = "TCPIP0::192.168.1.52::5025::SOCKET"        # Ethernet socket
+# RESOURCE = "GPIB0::9::INSTR"                           # GPIB (34970A)
 from __future__ import annotations
 
 import math
@@ -41,7 +24,7 @@ class DAQ970A(VisaInstrument):
         kwargs.setdefault("timeout_ms", 20000)
         super().__init__(resource, **kwargs)
 
-    # Single shot measurements (MEASure? = configure + read) --------------
+    # Single shot measurements (MEASure? = configure + read)
     def measure_dc_voltage(self, channels: Channels, range_: str = "AUTO") -> List[float]:
         return self.query_floats(f"MEAS:VOLT:DC? {range_},DEF,{self.channel_list(channels)}")
 
@@ -54,16 +37,13 @@ class DAQ970A(VisaInstrument):
 
     def measure_resistance(self, channels: Channels, four_wire: bool = False,
                            range_: str = "AUTO") -> List[float]:
-        """2 wire or 4 wire resistance in ohm. For 4 wire, channel N is paired
-        with N+10 (20 ch card) or N+8 (16 ch card) automatically."""
+        """2 wire or 4 wire resistance in ohm (4 wire pairs channel N with N+10 on a 20 channel card)."""
         func = "FRES" if four_wire else "RES"
         return self.query_floats(f"MEAS:{func}? {range_},DEF,{self.channel_list(channels)}")
 
     def measure_thermistor(self, channels: Channels, kind: int = 5000,
                            unit: str = "C") -> List[float]:
-        """Built in thermistor conversion. kind is 2252, 5000 or 10000 (ohm at
-        25 degC, YSI 44000 curve). For other NTCs read resistance and use
-        ntc_beta_celsius()."""
+        """Built in thermistor conversion for 2252, 5000 or 10000 ohm types; for other NTCs use ntc_beta_celsius()."""
         if kind not in self.THERMISTOR_TYPES:
             raise ValueError(f"kind must be one of {self.THERMISTOR_TYPES}")
         cl = self.channel_list(channels)
@@ -79,7 +59,7 @@ class DAQ970A(VisaInstrument):
         self.write(f"UNIT:TEMP {unit},{cl}")
         return self.query_floats(f"MEAS:TEMP? TC,{tc_type},{cl}")
 
-    # Scan lists (configure once, read many times, faster) ---------------
+    # Scan lists (configure once, read many times, faster)
     def configure(self, function: str, channels: Channels, *args: str) -> None:
         """Generic CONFigure. Example: configure('VOLT:DC', [101,102], 'AUTO', 'DEF')."""
         extra = ",".join(args)
@@ -97,7 +77,7 @@ class DAQ970A(VisaInstrument):
         """Integration time. Higher NPLC = less noise, slower. e.g. ('VOLT:DC', 10, 101)."""
         self.write(f"SENS:{function}:NPLC {nplc},{self.channel_list(channels)}")
 
-    # Conversions ---------------------------------------------------------
+    # Conversions
     @staticmethod
     def ntc_beta_celsius(resistance_ohm: float, r25: float, beta: float,
                          t0_c: float = 25.0) -> float:

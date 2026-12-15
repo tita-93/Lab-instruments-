@@ -1,12 +1,10 @@
 """Step a BINDER chamber through setpoints and wait for stability at each one."""
 from pylabbench import BinderMB2
 
-# ---------------------------------------------------------------------------
 # CONNECTION: keep ONE line active, comment out the others with #
-chamber = BinderMB2.ethernet("192.168.1.60")                # Ethernet, RTU over TCP (port 10001)
+chamber = BinderMB2.ethernet("192.168.1.60")  # Ethernet, RTU over TCP (port 10001)
 # chamber = BinderMB2.modbus_tcp("192.168.1.60")            # Ethernet, Modbus TCP (port 502)
 # chamber = BinderMB2.usb("COM5")                           # USB/RS422 adapter (Linux: /dev/ttyUSB0)
-# ---------------------------------------------------------------------------
 
 SETPOINTS_C = [5, 25, 40, 45]
 

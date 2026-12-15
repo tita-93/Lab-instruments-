@@ -9,8 +9,6 @@ Built by a hardware V&V test engineer for real lab work: temperature sweeps, cha
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
----
-
 ## Supported instruments
 
 | Driver class | Instrument type | Written for | Also compatible with | Protocol | USB | Ethernet | GPIB | Serial |
@@ -27,8 +25,6 @@ Built by a hardware V&V test engineer for real lab work: temperature sweeps, cha
 > ⚠️ **Verify before first use**
 > * **Keithley 2281S:** the battery simulator SCPI tree can differ between firmware versions. All command strings sit in one `Keithley2281S.SCPI` dictionary, so you can match them to your reference manual without touching any methods. Run `bs.check_errors()` after setup.
 > * **BINDER:** register addresses and float word order are in `BinderRegisters`. Check them against the BINDER Modbus interface document for your chamber.
-
----
 
 ## Install
 
@@ -59,8 +55,6 @@ pytest          # runs without any hardware
 
 Only install one of Keysight IO Libraries or NI-VISA if you can. Both together can fight over USB instruments.
 
----
-
 ## Step 1: find your instruments (the VISA interaction tool)
 
 Every user should start here. It lists all connected instruments and their identity.
@@ -71,7 +65,6 @@ pylabbench-scan
 
 ```
 RESOURCE                                                IDENTITY
-----------------------------------------------------------------------------------------------------
 USB0::0x2A8D::0x1102::MY12345678::INSTR                 Keysight Technologies,E36312A,MY12345678,1.0.4
 USB0::0x2A8D::0x5101::MY87654321::INSTR                 Keysight Technologies,DAQ970A,MY87654321,A.03.02
 ```
@@ -87,8 +80,6 @@ pylabbench-scan --py                                               # use pyvisa-
 In the shell: a command ending in `?` is a query, anything else is a write, `err` reads the error queue, `exit` quits.
 
 > Ethernet instruments are often **not** auto listed. Use `--query` with the IP address shown on the instrument's front panel (Utility / I/O menu).
-
----
 
 ## Step 2: choose your connection
 
@@ -118,8 +109,6 @@ chamber = BinderMB2.ethernet("192.168.1.60")        # RTU over TCP, port 10001
 # chamber = BinderMB2.modbus_tcp("192.168.1.60")    # Modbus TCP, port 502
 # chamber = BinderMB2.usb("COM5")                   # USB / RS232 / RS422 adapter
 ```
-
----
 
 ## Quick start
 
@@ -154,8 +143,6 @@ More in [`examples/`](examples):
 | `05_binder_temperature_sweep.py` | Chamber setpoint steps with stability wait |
 | `06_full_bench.py` | Chamber + PSU + DAQ, stability judged by a DAQ reference sensor |
 
----
-
 ## API overview
 
 **All SCPI drivers** (from `VisaInstrument`):
@@ -168,8 +155,6 @@ More in [`examples/`](examples):
 | `B2900` | `source_voltage(V, current_limit)`, `source_current(A, voltage_limit)`, `set_level`, `output`, `measure()`, `in_compliance()`, `remote_sense`, `iv_sweep` |
 | `Keithley2281S` | `set_function("POW"/"TEST"/"SIM")`, `psu_apply`, `psu_output`, `psu_measure`, `simulator_setup`, `simulator_set_voc`, `simulator_output`, `simulator_state()` |
 | `BinderMB2` | `set_mode("manual"/"auto"/"basic"/"idle")`, `read_mode`, `set_temperature`, `read_temperature`, `read_setpoint`, `wait_until_stable(reference=...)` |
-
----
 
 ## Repository layout
 
@@ -190,8 +175,6 @@ pylabbench/
 └── pyproject.toml
 ```
 
----
-
 ## Adding a new instrument
 
 ```python
@@ -209,8 +192,6 @@ class MyLoad(VisaInstrument):
 
 That is all. Connection handling, error checking and `with` support come from the base class. Pull requests are welcome.
 
----
-
 ## Troubleshooting
 
 | Problem | Fix |
@@ -223,8 +204,6 @@ That is all. Connection handling, error checking and `with` support come from th
 | `-113 Undefined header` | The SCPI spelling differs on your model or firmware. Try it in `--shell`, then adjust |
 | BINDER reads nonsense values | Swap `float_low_word_first` in `BinderRegisters`, then check the register addresses |
 | Negative voltage reading | Probe polarity reversed. Swap wires or use `abs()` |
-
----
 
 ## Safety
 

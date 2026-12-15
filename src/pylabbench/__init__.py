@@ -1,8 +1,4 @@
-"""
-pylabbench: simple Python drivers for bench test instruments.
-
-    from pylabbench import E36300, DAQ970A, B2900, Keithley2281S, BinderMB2
-"""
+"""pylabbench: simple Python drivers for bench test instruments."""
 from .instruments import B2900, BinderMB2, BinderRegisters, DAQ970A, E36300, Keithley2281S
 from .visa_instrument import GenericScpi, InstrumentError, VisaInstrument
 

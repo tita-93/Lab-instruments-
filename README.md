@@ -209,6 +209,13 @@ That is all. Connection handling, error checking and `with` support come from th
 
 These drivers switch real power and heat real chambers. Set current limits, OVP and chamber limits before running unattended. Every driver switches its outputs off when a `with` block exits, even after an error, but that is not a replacement for hardware protection.
 
+## Security
+
+* Runs fully on your computer: no accounts, no telemetry, nothing uploaded.
+* Dependabot and CodeQL check the code and its libraries automatically.
+
+Found a security problem? See [SECURITY.md](SECURITY.md).
+
 ## License
 
 MIT. Free to use, change and share. Not affiliated with or endorsed by Keysight, Keithley/Tektronix or BINDER. Product names belong to their owners.

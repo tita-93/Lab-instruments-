@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pylabbench"
+version = "0.1.0"
+description = "Simple Python drivers for bench test instruments: Keysight DAQ970A, E36300, B2900 SMUs, Keithley 2281S and BINDER chambers."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "tita-93" }]
+keywords = ["scpi", "pyvisa", "keysight", "keithley", "binder", "test automation", "lab instruments", "modbus"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering",
+    "Topic :: System :: Hardware",
+]
+dependencies = ["pyvisa>=1.12"]
+
+[project.optional-dependencies]
+serial = ["pyserial>=3.5"]
+py = ["pyvisa-py>=0.7", "pyserial>=3.5", "psutil", "zeroconf"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+pylabbench-scan = "pylabbench.scan:main"
+
+[project.urls]
+Homepage = "https://github.com/tita-93/Lab-instruments-"
+Issues = "https://github.com/tita-93/Lab-instruments-/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
